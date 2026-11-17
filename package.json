@@ -1,0 +1,27 @@
+{
+  "name": "devmobil-tp-final",
+  "version": "1.0.0",
+  "description": "",
+  "homepage": "https://github.com/Blancardo135/devmobil-tp-final#readme",
+  "bugs": {
+    "url": "https://github.com/Blancardo135/devmobil-tp-final/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Blancardo135/devmobil-tp-final.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "type": "commonjs",
+  "main": "app.js",
+  "directories": {
+    "lib": "lib"
+  },
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "dev": "vite --port 5190 --strictPort"
+  },
+  "devDependencies": {
+    "vite": "^8.3.8"
+  }
+}
