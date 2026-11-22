@@ -1,3 +1,4 @@
+import Vector2D from "./Vector2D.js";
 import Matrix2D from "./Matrix2D.js";
 
 export default class Automaton {
@@ -80,4 +81,39 @@ export default class Automaton {
     changeState(row, col) {
         this.set(row, col, this.isAlive(row, col) ? 0 : 1);
     }
+
+    //Ensemble de fonctions pour la position initiale du cercle
+
+    cellToPosition({row, col}){
+        return new Vector2D({
+            x: col * this.size + this.size/2,
+            y: row * this.size + this.size/2,
+        });
+    }
+
+    positionToCell(position){
+        return{
+            row: Math.floor(position.y / this.size),
+            col: Math.floor(position.x / this.size)
+        };
+    }
+
+    getFreeCells(){
+        const cells = [];
+        this.grid.forEach((row, col)=>{
+            if(this.isAlive(row,col)) cells.push({row,col});
+        });
+        return cells;
+    }
+
+    generate(prob, steps) {
+        this.randomize(prob);
+        for (let i = 0; i < steps; i++) this.bsAlgorithm();
+    }
+
+    getRandomFreeCell() {
+        const cells = this.getFreeCells();
+        return cells[Math.floor(Math.random() * cells.length)];
+    }
+
 }

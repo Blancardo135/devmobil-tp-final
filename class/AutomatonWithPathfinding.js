@@ -11,7 +11,7 @@ export default class AutomatonWithPathfinding extends Automaton {
         const neighbors = [];
         for (let dRow = -1; dRow <= 1; dRow++) {
             for (let dCol = -1; dCol <= 1; dCol++) {
-                if (dRow === 0 && dCol === 0) continue; // la case elle-même
+                if (dRow === 0 && dCol === 0) continue;
                 //ici les row + dRow et col + dCol représente la case voisine qu'on teste
                 //si le voisin est pas praticable on continue
                 if (!this.isWalkable(row + dRow, col + dCol)) continue;  // hors grille ou mur
@@ -28,34 +28,40 @@ export default class AutomatonWithPathfinding extends Automaton {
     };
 
     initFlowMap() {
-        this.flowMap = Array.from(
-            { length: this.rows },
-            () => Array(this.cols).fill(null),
-        );
-    }
-
-    //on calcule pour chaque case libre sur la grille les cases voisines pour s'en rapprocher
-    flowFieldTo(row, col) {
-        this.initFlowMap();
-        //destination considérée comme libre
-        const destination = { row, col };
-        //contient les cellules à explorer dans l'ordre de decouverte
-        const frontier = [destination];
-        this.flowMap[row][col] = destination;
-
-        for (let index = 0; index < frontier.length; index++) {
-            //la case qu'on explore en direct
-            const cell = frontier[index];
-
-            //on va parcourir les voisins praticables
-            for (const next of this.getWalkableNeighbors(cell)) {
-                //si deja une valeur => deja exploré
-                if (this.flowMap[next.row][next.col] !== null) continue;
-                //en gros ici dans la case next on donne l'emplacement de "cell"
-                this.flowMap[next.row][next.col] = cell;
-                frontier.push(next);
+        this.flowMap = [];
+        for (let row = 0; row < this.rows; row++) {
+            this.flowMap[row] = [];
+            for (let col = 0; col < this.cols; col++) {
+                this.flowMap[row][col] = false;
             }
         }
+    }
+
+    //on calcule pour chaque case libre de la grille la case voisine à rejoindre pour se rapprocher de la destination
+    flowFieldTo(row, col) {
+        this.initFlowMap();
+        //contient les cellules à explorer dans l'ordre de découverte
+        const frontier = [];
+        frontier.push({ row, col });
+        //la destination contient ses propres coordonnées pour être marquée comme visitée
+        this.flowMap[row][col] = { row, col };
+
+        while (frontier.length > 0) {
+            //je retire psq je l'explore
+            const cell = frontier.shift();
+
+            this.getWalkableNeighbors(cell).forEach(next => {
+                //false = pas encore visitée
+                if (this.flowMap[next.row][next.col] === false) {
+                    //j'ajoute pr parcourir après
+                    frontier.push(next);
+                    //prochain pas vers la destination
+                    this.flowMap[next.row][next.col] = cell;
+                }
+            });
+        }
+        //la destination n'a pas de prochaine case à rejoindre
+        this.flowMap[row][col] = false;
     }
 
 }

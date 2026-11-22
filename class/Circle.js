@@ -1,14 +1,13 @@
-import Vector2 from "./Vector2D.js";
+import Vector2D from "./Vector2D.js";
+
 export default class Circle {
     constructor({
-        posX = 0,
-        posY = 0,
+        position = new Vector2D(),
         radius = 100,
         color = "hsl(0, 100%, 48%)",
-        velocity = Vector2.fromAngle(0),
+        velocity = Vector2D.fromAngle(0),
     } = {}) {
-        this.posX = posX;
-        this.posY = posY;
+        this.position = position;
         this.radius = radius;
         this.color = color;
         this.velocity = velocity;
@@ -19,14 +18,14 @@ export default class Circle {
        Avec une vitesse exprimée en pixels/ms et dt en ms,
        le résultat est exprimé en pixels. */
     update(dt) {
-        this.posX += this.velocity.x * dt;
-        this.posY += this.velocity.y * dt;
+        this.position.x += this.velocity.x * dt;
+        this.position.y += this.velocity.y * dt;
     }
 
 
     draw(ctx) {
         ctx.beginPath();
-        ctx.arc(this.posX, this.posY, this.radius, 0, Math.PI * 2);
+        ctx.arc(this.position.x, this.position.y, this.radius, 0, Math.PI * 2);
         ctx.fillStyle = this.color;
         ctx.fill();
     }
