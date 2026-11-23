@@ -1,35 +1,37 @@
-import Automaton from "./Automaton.js";
+import Tweens from "./Tweens.js";
 import AutomatonWithPathfinding from "./AutomatonWithPathfinding.js";
 import Circle from "./Circle.js";
 import Vector2D from "./Vector2D.js";
 import { onPointerDown } from "../lib/pointer.js";
+import { config } from "../lib/config.js";
 
 export default class Stage {
     constructor(canvas) {
         this.canvas = canvas;
-        const size = 10;
+        const size = config.cellSize;
+        const { colorLife, colorDead, birthSetRules, survivalSetRules, density, iterations } = config.automaton;
         //accès aux méthodes flow etc.
         this.automaton = new AutomatonWithPathfinding({
             rows: Math.floor(canvas.height / size),
             cols: Math.floor(canvas.width / size),
             size,
-            colorLife: "hsl(140, 78%, 41%)",
-            colorDead: "hsl(0, 100%, 48%)",
-            birthSetRules: new Set([6, 7, 8]),
-            survivalSetRules: new Set([3, 4, 5, 6, 7, 8])
+            colorLife,
+            colorDead,
+            birthSetRules,
+            survivalSetRules,
         });
 
         //regen du terrain tant que y a pas de case libre
         let startingCell;
         do {
-            this.automaton.generate(0.55, 8);
+            this.automaton.generate(density, iterations);
             startingCell = this.automaton.getRandomFreeCell();
         } while (!startingCell);
 
         this.circle = new Circle({
             position: this.automaton.cellToPosition(startingCell),
-            radius: size*0.4,
-            color: "hsl(220, 90%, 55%)",
+            radius: size * config.circle.radiusRatio,
+            color: config.circle.color,
             velocity: new Vector2D(),
         });
 
@@ -38,12 +40,14 @@ export default class Stage {
         this.destination = null;
         this.unreachable = false;
 
+        this.tweens = new Tweens();
         onPointerDown(canvas, (position) => this.selectDestination(position));
+
 
     }
 
     update(dt) {
-        // le terrain ne bouge plus ; c'est ici qu'on animera le cercle
+        this.tweens.update(dt);
     }
 
     //je choisis ma desti
@@ -61,6 +65,26 @@ export default class Stage {
 
         this.unreachable = !arrived && this.automaton.flowMap[row][col] === false;
 
+        this.moveCircleTo(this.automaton.cellToPosition(cell), config.destination.moveDuration);
+
+    }
+
+    //end = point d'arrivée en px
+    //duration = temps du trajet en ms
+    moveCircleTo(end, duration, onComplete){
+        //mémo du point de départ - clone pr garder point de départ
+        const start = this.circle.position.clone();
+
+        this.moveTween = this.tweens.create({
+            from: 0,
+            to: 1,
+            duration: duration,
+            ease: 'linear',
+            animate: (progress) =>{
+                this.circle.position = start.clone().lerp(end, progress)
+            },
+            onComplete,
+        });
     }
 
     draw(ctx) {
@@ -69,7 +93,9 @@ export default class Stage {
 
         if(this.destination){
             const size = this.automaton.size;
-            ctx.fillStyle = this.unreachable ? "hsl(0, 0%, 20%)" : "hsl(50, 100%, 50%)";
+            ctx.fillStyle = this.unreachable
+                ? config.destination.colorUnreachable
+                : config.destination.colorReachable;
             ctx.fillRect(this.destination.col*size + 1, this.destination.row * size+1, size, size);
         }
 

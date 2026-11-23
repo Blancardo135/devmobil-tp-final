@@ -53,6 +53,11 @@ export default class Automaton {
 
             ctx.fillStyle = this.isAlive(row, col) ? this.colorLife : this.colorDead;
             ctx.fillRect(xPosition + 1, yPosition + 1, this.size, this.size);
+
+            //contour de la case
+            ctx.strokeStyle = "hsl(0, 0%, 15%)";
+            ctx.lineWidth = 1;
+            ctx.strokeRect(xPosition + 1.5, yPosition + 1.5, this.size - 1, this.size - 1);
         });
     }
 
