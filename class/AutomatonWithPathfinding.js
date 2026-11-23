@@ -62,6 +62,11 @@ export default class AutomatonWithPathfinding extends Automaton {
         }
         //la destination n'a pas de prochaine case à rejoindre
         this.flowMap[row][col] = false;
+    };
+
+    //prochaine case vers ma destination ou false
+    nextCell({row, col}){
+        return this.flowMap[row][col];
     }
 
 }

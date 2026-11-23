@@ -11,10 +11,11 @@ export const config = {
     circle: {
         radiusRatio: 0.4,
         color: "hsl(220, 90%, 55%)",
+        speed: 0.2
     },
     destination: {
         colorReachable: "hsl(128, 84%, 47%)",
         colorUnreachable: "hsl(0, 85%, 47%)",
-        moveDuration: 1000,
+        // moveDuration: 1000,
     },
 }; 

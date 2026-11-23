@@ -3,14 +3,13 @@ import AutomatonWithPathfinding from "./AutomatonWithPathfinding.js";
 import Circle from "./Circle.js";
 import Vector2D from "./Vector2D.js";
 import { onPointerDown } from "../lib/pointer.js";
-import { config } from "../lib/config.js";
+import { config } from "../config.js";
 
 export default class Stage {
     constructor(canvas) {
         this.canvas = canvas;
         const size = config.cellSize;
         const { colorLife, colorDead, birthSetRules, survivalSetRules, density, iterations } = config.automaton;
-        //accès aux méthodes flow etc.
         this.automaton = new AutomatonWithPathfinding({
             rows: Math.floor(canvas.height / size),
             cols: Math.floor(canvas.width / size),
@@ -36,7 +35,7 @@ export default class Stage {
         });
 
         this.circle.cell = startingCell;
-        //destination que je choisis au clic
+
         this.destination = null;
         this.unreachable = false;
 
@@ -52,8 +51,9 @@ export default class Stage {
 
     //je choisis ma desti
     selectDestination(position){
-        const cell = this.automaton.positionToCell(position);
+        if(this.moveTween) return;
 
+        const cell = this.automaton.positionToCell(position);
         if(!this.automaton.isWalkable(cell.row, cell.col)) return;
         
         this.destination = cell;
@@ -63,27 +63,32 @@ export default class Stage {
 
         const arrived = row === cell.row && col === cell.col;
 
-        this.unreachable = !arrived && this.automaton.flowMap[row][col] === false;
+        this.unreachable = !arrived && this.automaton.nextCell(this.circle.cell) === false;
 
-        this.moveCircleTo(this.automaton.cellToPosition(cell), config.destination.moveDuration);
+        this.moveAlongFlow();
 
     }
 
-    //end = point d'arrivée en px
-    //duration = temps du trajet en ms
-    moveCircleTo(end, duration, onComplete){
-        //mémo du point de départ - clone pr garder point de départ
+    moveAlongFlow(){
+        const next = this.automaton.nextCell(this.circle.cell);
+        
+        if(!next){
+            this.moveTween = null;
+            return;
+        }
+
         const start = this.circle.position.clone();
+        const end = this.automaton.cellToPosition(next);
 
         this.moveTween = this.tweens.create({
-            from: 0,
-            to: 1,
-            duration: duration,
-            ease: 'linear',
-            animate: (progress) =>{
-                this.circle.position = start.clone().lerp(end, progress)
+            dur: start.distanceTo(end) / config.circle.speed,
+            animate: (progress) => {
+                this.circle.position = start.clone().lerp(end, progress);
             },
-            onComplete,
+            onComplete: () => {
+                this.circle.cell = next;
+                this.moveAlongFlow();
+            },
         });
     }
 
@@ -93,9 +98,7 @@ export default class Stage {
 
         if(this.destination){
             const size = this.automaton.size;
-            ctx.fillStyle = this.unreachable
-                ? config.destination.colorUnreachable
-                : config.destination.colorReachable;
+            ctx.fillStyle = this.unreachable ? config.destination.colorUnreachable : config.destination.colorReachable;
             ctx.fillRect(this.destination.col*size + 1, this.destination.row * size+1, size, size);
         }
 

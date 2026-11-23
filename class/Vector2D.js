@@ -60,4 +60,9 @@ export default class Vector2D {
         this.y = Math.sin(angle) * length;
         return this;
     }
+
+    distanceTo(other){
+        //hypot pour longueur du vecteur
+        return Math.hypot(other.x - this.x, other.y - this.y)
+    }
 }
