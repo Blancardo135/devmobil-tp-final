@@ -7,6 +7,8 @@ canvas.width = window.innerWidth;
 canvas.height = window.innerHeight;
 
 const stage = new Stage(canvas);
+const newMapButton = document.querySelector("#newMap");
+newMapButton.addEventListener("click", () => stage.generateNewMap());
 
 
 

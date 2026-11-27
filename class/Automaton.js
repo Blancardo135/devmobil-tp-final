@@ -60,6 +60,7 @@ export default class Automaton {
             ctx.strokeRect(xPosition + 1.5, yPosition + 1.5, this.size - 1, this.size - 1);
         });
     }
+    
 
     // nombre de voisins vivants (j'ignore ce qzui est hors grille)
     countNeighbors(row, col) {

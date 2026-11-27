@@ -9,7 +9,7 @@ export default class Stage {
     constructor(canvas) {
         this.canvas = canvas;
         const size = config.cellSize;
-        const { colorLife, colorDead, birthSetRules, survivalSetRules, density, iterations } = config.automaton;
+        const { colorLife, colorDead, birthSetRules, survivalSetRules} = config.automaton;
         this.automaton = new AutomatonWithPathfinding({
             rows: Math.floor(canvas.height / size),
             cols: Math.floor(canvas.width / size),
@@ -20,29 +20,36 @@ export default class Stage {
             survivalSetRules,
         });
 
-        //regen du terrain tant que y a pas de case libre
+        //this.circleColor = config.circle.color;
+        this.tweens = new Tweens();
+        this.generateNewMap();
+        onPointerDown(canvas, (position) => this.selectDestination(position));
+
+
+    }
+
+    //axe de personnalisation avec mon bouton
+    generateNewMap(){
+        this.tweens.deleteAll();
+        this.moveTween = null;
+        this.destination = null;
+        this.unreachable = false;
+
+        const { density, iterations } = config.automaton;
         let startingCell;
-        do {
+            do {
             this.automaton.generate(density, iterations);
             startingCell = this.automaton.getRandomFreeCell();
         } while (!startingCell);
 
         this.circle = new Circle({
             position: this.automaton.cellToPosition(startingCell),
-            radius: size * config.circle.radiusRatio,
+            radius: this.automaton.size * config.circle.radiusRatio,
             color: config.circle.color,
             velocity: new Vector2D(),
         });
 
         this.circle.cell = startingCell;
-
-        this.destination = null;
-        this.unreachable = false;
-
-        this.tweens = new Tweens();
-        onPointerDown(canvas, (position) => this.selectDestination(position));
-
-
     }
 
     update(dt) {

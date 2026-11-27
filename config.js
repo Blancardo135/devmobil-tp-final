@@ -1,5 +1,5 @@
 export const config = {
-    cellSize: 35,
+    cellSize: 50,
     automaton: {
         colorLife: "hsl(65, 78%, 56%)",
         colorDead: "hsl(315, 8%, 21%)",
