@@ -3,6 +3,7 @@ export const config = {
     automaton: {
         colorLife: "hsl(65, 78%, 56%)",
         colorDead: "hsl(315, 8%, 21%)",
+        strokeColor : "hsl(0, 0%, 15%)",
         birthSetRules: new Set([6, 7, 8]),
         survivalSetRules: new Set([3, 4, 5, 6, 7, 8]),
         density: 0.55,

@@ -6,6 +6,19 @@ export default class AutomatonWithPathfinding extends Automaton {
         return this.grid.isValidIndex(row, col) && this.isAlive(row, col);
     }
 
+    getFreeCells(){
+        const cells = [];
+        this.grid.forEach((row, col)=>{
+            if(this.isWalkable(row,col)) cells.push({row,col});
+        });
+        return cells;
+    }
+
+    getRandomFreeCell() {
+        const cells = this.getFreeCells();
+        return cells[Math.floor(Math.random() * cells.length)];
+    }
+
     getWalkableNeighbors({ row, col }) {
         //ma convention perso : 1 = libre donc vert | 0 = mur donc rouge
         const neighbors = [];
@@ -64,7 +77,7 @@ export default class AutomatonWithPathfinding extends Automaton {
         this.flowMap[row][col] = false;
     };
 
-    //prochaine case vers ma destination ou false
+    //prochaine case vers ma destination
     nextCell({row, col}){
         return this.flowMap[row][col];
     }

@@ -30,13 +30,5 @@ export default class Circle {
         ctx.fill();
     }
 
-    compareRadius(circleB) {
-        if (this.radius < circleB.radius) {
-            return -1;
-        } else if (this.radius === circleB.radius) {
-            return 0;
-        } else {
-            return 1;
-        }
-    }
+    
 }

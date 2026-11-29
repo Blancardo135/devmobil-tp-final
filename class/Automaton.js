@@ -1,5 +1,6 @@
 import Vector2D from "./Vector2D.js";
 import Matrix2D from "./Matrix2D.js";
+import { config } from "../config.js";
 
 export default class Automaton {
     constructor({
@@ -45,20 +46,26 @@ export default class Automaton {
         this.grid.forEach((row, col) => this.set(row, col, Math.random() < prob ? 1 : 0));
     }
 
+
+    drawCell(ctx, {row,col}, color){
+        //size = taille d'une case en px. Multiplication psq col et row ne sont pas en px
+        const xPosition = col * this.size;
+        const yPosition = row * this.size;
+
+        ctx.fillStyle = color;
+        ctx.fillRect(xPosition, yPosition, this.size, this.size);
+        
+        //mon contour de case
+        ctx.strokeStyle = config.automaton.strokeColor;
+        ctx.lineWidth = 1;
+        ctx.strokeRect(xPosition + 0.5, yPosition + 0.5, this.size - 1, this.size - 1);
+    }
+
     draw(ctx) {
-        this.grid.forEach((row, col) => {
-            //size = taille d'une case en px. Multiplication psq col et row ne sont pas en px
-            const xPosition = col * this.size;
-            const yPosition = row * this.size;
-
-            ctx.fillStyle = this.isAlive(row, col) ? this.colorLife : this.colorDead;
-            ctx.fillRect(xPosition + 1, yPosition + 1, this.size, this.size);
-
-            //contour de la case
-            ctx.strokeStyle = "hsl(0, 0%, 15%)";
-            ctx.lineWidth = 1;
-            ctx.strokeRect(xPosition + 1.5, yPosition + 1.5, this.size - 1, this.size - 1);
-        });
+        this.grid.forEach((row, col)=>{
+            const color = this.isAlive(row,col) ? this.colorLife : this.colorDead;
+            this.drawCell(ctx, {row, col}, color);
+        })
     }
     
 
@@ -88,7 +95,6 @@ export default class Automaton {
         this.set(row, col, this.isAlive(row, col) ? 0 : 1);
     }
 
-    //Ensemble de fonctions pour la position initiale du cercle
 
     cellToPosition({row, col}){
         return new Vector2D({
@@ -104,22 +110,12 @@ export default class Automaton {
         };
     }
 
-    getFreeCells(){
-        const cells = [];
-        this.grid.forEach((row, col)=>{
-            if(this.isAlive(row,col)) cells.push({row,col});
-        });
-        return cells;
-    }
 
     generate(prob, steps) {
         this.randomize(prob);
         for (let i = 0; i < steps; i++) this.bsAlgorithm();
     }
 
-    getRandomFreeCell() {
-        const cells = this.getFreeCells();
-        return cells[Math.floor(Math.random() * cells.length)];
-    }
+    
 
 }

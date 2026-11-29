@@ -47,19 +47,19 @@ export default class Matrix2D {
         return indexes.filter(([row, col]) => this.isValidIndex(row, col));
     }
 
-    getNeighborhoodFlatTorusIndexes(row, col) {
-        const indexes = [];
-        for (let dRow = -1; dRow <= 1; dRow++) {
-            for (let dCol = -1; dCol <= 1; dCol++) {
-                if (dRow == 0 && dCol === 0) continue;
-                indexes.push([
-                    moduloEuclidian(row + dRow, this.rows),
-                    moduloEuclidian(col + dCol, this.cols)
-                ]);
-            }
-        }
-        return indexes;
-    }
+    // getNeighborhoodFlatTorusIndexes(row, col) {
+    //     const indexes = [];
+    //     for (let dRow = -1; dRow <= 1; dRow++) {
+    //         for (let dCol = -1; dCol <= 1; dCol++) {
+    //             if (dRow == 0 && dCol === 0) continue;
+    //             indexes.push([
+    //                 moduloEuclidian(row + dRow, this.rows),
+    //                 moduloEuclidian(col + dCol, this.cols)
+    //             ]);
+    //         }
+    //     }
+    //     return indexes;
+    // }
     //par exemple si val = 1 -> on va avoir qqch de vivant
     count(indexes, val) {
         let count = 0;

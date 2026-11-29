@@ -1,6 +1,7 @@
 import Tweens from "./Tweens.js";
 import AutomatonWithPathfinding from "./AutomatonWithPathfinding.js";
 import Circle from "./Circle.js";
+import GridCircle from "./GridCircle.js";
 import Vector2D from "./Vector2D.js";
 import { onPointerDown } from "../lib/pointer.js";
 import { config } from "../config.js";
@@ -9,7 +10,7 @@ export default class Stage {
     constructor(canvas) {
         this.canvas = canvas;
         const size = config.cellSize;
-        const { colorLife, colorDead, birthSetRules, survivalSetRules} = config.automaton;
+        const { colorLife, colorDead, birthSetRules, survivalSetRules } = config.automaton;
         this.automaton = new AutomatonWithPathfinding({
             rows: Math.floor(canvas.height / size),
             cols: Math.floor(canvas.width / size),
@@ -42,14 +43,13 @@ export default class Stage {
             startingCell = this.automaton.getRandomFreeCell();
         } while (!startingCell);
 
-        this.circle = new Circle({
+        this.circle = new GridCircle({
+            cell: startingCell,
             position: this.automaton.cellToPosition(startingCell),
             radius: this.automaton.size * config.circle.radiusRatio,
             color: config.circle.color,
             velocity: new Vector2D(),
         });
-
-        this.circle.cell = startingCell;
     }
 
     update(dt) {
@@ -103,10 +103,9 @@ export default class Stage {
         ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
         this.automaton.draw(ctx);
 
-        if(this.destination){
-            const size = this.automaton.size;
-            ctx.fillStyle = this.unreachable ? config.destination.colorUnreachable : config.destination.colorReachable;
-            ctx.fillRect(this.destination.col*size + 1, this.destination.row * size+1, size, size);
+        if (this.destination) {
+             const color = this.unreachable ? config.destination.colorUnreachable : config.destination.colorReachable;
+            this.automaton.drawCell(ctx, this.destination, color);
         }
 
         this.circle.draw(ctx);
