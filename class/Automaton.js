@@ -1,6 +1,5 @@
 import Vector2D from "./Vector2D.js";
 import Matrix2D from "./Matrix2D.js";
-import { config } from "../config.js";
 
 export default class Automaton {
     constructor({
@@ -9,6 +8,7 @@ export default class Automaton {
         size = 80,
         colorLife = "hsl(140, 78%, 41%)",
         colorDead = "hsl(0, 100%, 48%)",
+        strokeColor = "hsl(0, 0%, 15%)",
         birthSetRules = new Set([3]),
         survivalSetRules = new Set([2, 3])
     } = {}) {
@@ -17,6 +17,7 @@ export default class Automaton {
         this.size = size;
         this.colorLife = colorLife;
         this.colorDead = colorDead;
+        this.strokeColor = strokeColor;
         this.grid = new Matrix2D(rows, cols);
         this.birthSetRules = birthSetRules;
         this.survivalSetRules = survivalSetRules;
@@ -56,7 +57,7 @@ export default class Automaton {
         ctx.fillRect(xPosition, yPosition, this.size, this.size);
         
         //mon contour de case
-        ctx.strokeStyle = config.automaton.strokeColor;
+        ctx.strokeStyle = this.strokeColor;
         ctx.lineWidth = 1;
         ctx.strokeRect(xPosition + 0.5, yPosition + 0.5, this.size - 1, this.size - 1);
     }

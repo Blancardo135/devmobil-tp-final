@@ -1,30 +1,28 @@
 import Tweens from "./Tweens.js";
 import AutomatonWithPathfinding from "./AutomatonWithPathfinding.js";
-import Circle from "./Circle.js";
 import GridCircle from "./GridCircle.js";
 import Vector2D from "./Vector2D.js";
-import { onPointerDown } from "../lib/pointer.js";
 import { config } from "../config.js";
 
 export default class Stage {
     constructor(canvas) {
         this.canvas = canvas;
         const size = config.cellSize;
-        const { colorLife, colorDead, birthSetRules, survivalSetRules } = config.automaton;
+        const { colorLife, colorDead, strokeColor, birthSetRules, survivalSetRules } = config.automaton;
         this.automaton = new AutomatonWithPathfinding({
             rows: Math.floor(canvas.height / size),
             cols: Math.floor(canvas.width / size),
             size,
             colorLife,
             colorDead,
+            strokeColor,
             birthSetRules,
             survivalSetRules,
         });
 
-        //this.circleColor = config.circle.color;
+        
         this.tweens = new Tweens();
         this.generateNewMap();
-        onPointerDown(canvas, (position) => this.selectDestination(position));
 
 
     }
@@ -66,11 +64,7 @@ export default class Stage {
         this.destination = cell;
         this.automaton.flowFieldTo(cell.row, cell.col);
 
-        const {row, col} = this.circle.cell;
-
-        const arrived = row === cell.row && col === cell.col;
-
-        this.unreachable = !arrived && this.automaton.nextCell(this.circle.cell) === false;
+        this.unreachable = !this.automaton.canReach(this.circle.cell);
 
         this.moveAlongFlow();
 

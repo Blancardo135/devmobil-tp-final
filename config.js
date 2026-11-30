@@ -17,6 +17,6 @@ export const config = {
     destination: {
         colorReachable: "hsl(128, 84%, 47%)",
         colorUnreachable: "hsl(0, 85%, 47%)",
-        // moveDuration: 1000,
+        
     },
 }; 

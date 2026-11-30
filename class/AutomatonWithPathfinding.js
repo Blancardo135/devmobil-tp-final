@@ -53,6 +53,8 @@ export default class AutomatonWithPathfinding extends Automaton {
     //on calcule pour chaque case libre de la grille la case voisine à rejoindre pour se rapprocher de la destination
     flowFieldTo(row, col) {
         this.initFlowMap();
+        //case vers laquelle j'ai calculé le flot
+        this.flowTarget = {row, col};
         //contient les cellules à explorer dans l'ordre de découverte
         const frontier = [];
         frontier.push({ row, col });
@@ -80,6 +82,18 @@ export default class AutomatonWithPathfinding extends Automaton {
     //prochaine case vers ma destination
     nextCell({row, col}){
         return this.flowMap[row][col];
+    }
+
+    //ces deux fonctions me permettent de ne plus
+    //gérer le fait que ce soit "reachable" depuis
+    //stage, mais bien depuis le pathfinding
+    isSameCell(a,b){
+        return a.row === b.row && a.col === b.col;
+    }
+
+    canReach(cell) {
+        if (this.isSameCell(cell, this.flowTarget)) return true;
+        return this.nextCell(cell) !== false;
     }
 
 }
