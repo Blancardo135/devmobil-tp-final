@@ -22,15 +22,14 @@ export default class Stage {
 
         
         this.tweens = new Tweens();
-        this.generateNewMap();
+        this.generateNewGame();
 
 
     }
 
     //axe de personnalisation avec mon bouton
-    generateNewMap(){
+    generateNewGame(){
         this.tweens.deleteAll();
-        this.moveTween = null;
         this.destination = null;
         this.unreachable = false;
 
@@ -46,6 +45,7 @@ export default class Stage {
             position: this.automaton.cellToPosition(startingCell),
             radius: this.automaton.size * config.circle.radiusRatio,
             color: config.circle.color,
+            speed: config.circle.speed,
             velocity: new Vector2D(),
         });
     }
@@ -56,7 +56,7 @@ export default class Stage {
 
     //je choisis ma desti
     selectDestination(position){
-        if(this.moveTween) return;
+        if(this.circle.isMoving())return;
 
         const cell = this.automaton.positionToCell(position);
         if(!this.automaton.isWalkable(cell.row, cell.col)) return;
@@ -72,25 +72,12 @@ export default class Stage {
 
     moveAlongFlow(){
         const next = this.automaton.nextCell(this.circle.cell);
+        if(!next) return;
+
+        this.circle.moveTo(next, this.automaton.cellToPosition(next), this.tweens,
+            () => this.moveAlongFlow());
+
         
-        if(!next){
-            this.moveTween = null;
-            return;
-        }
-
-        const start = this.circle.position.clone();
-        const end = this.automaton.cellToPosition(next);
-
-        this.moveTween = this.tweens.create({
-            dur: start.distanceTo(end) / config.circle.speed,
-            animate: (progress) => {
-                this.circle.position = start.clone().lerp(end, progress);
-            },
-            onComplete: () => {
-                this.circle.cell = next;
-                this.moveAlongFlow();
-            },
-        });
     }
 
     draw(ctx) {

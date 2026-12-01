@@ -32,8 +32,13 @@ export default class AutomatonWithPathfinding extends Automaton {
                 const isDiagonal = dRow !== 0 && dCol !== 0;
                 //diagonale et coté + en dessus ou en dessous pas libre, on saute.
                 if (isDiagonal && (!this.isWalkable(row + dRow, col) || !this.isWalkable(row, col + dCol))) continue;
-
+                
+                if (!isDiagonal){
+                    neighbors.unshift({ row: row + dRow, col: col + dCol });
+                }else{
                 neighbors.push({ row: row + dRow, col: col + dCol });
+
+                }
             }
 
         }

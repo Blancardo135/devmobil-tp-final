@@ -11,8 +11,8 @@ const stage = new Stage(canvas);
 
 //mes interactions
 onPointerDown(canvas, (position) => stage.selectDestination(position));
-const newMapButton = document.querySelector("#newMap");
-newMapButton.addEventListener("click", () => stage.generateNewMap());
+const newGameButton = document.querySelector("#newGame");
+newGameButton.addEventListener("click", () => stage.generateNewGame());
 
 
 

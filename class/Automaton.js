@@ -77,7 +77,7 @@ export default class Automaton {
         return this.grid.count(this.grid.getNeighborhoodIndexes(row, col), 1);
     }
 
-    bsAlgorithm() {
+    applyBirthSurvivalRules() {
         const list = [];
         this.grid.forEach((row, col) => {
             const result = this.countNeighbors(row, col);
@@ -114,7 +114,7 @@ export default class Automaton {
 
     generate(prob, steps) {
         this.randomize(prob);
-        for (let i = 0; i < steps; i++) this.bsAlgorithm();
+        for (let i = 0; i < steps; i++) this.applyBirthSurvivalRules();
     }
 
     
