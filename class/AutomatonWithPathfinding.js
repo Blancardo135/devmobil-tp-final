@@ -1,4 +1,5 @@
 import Automaton from "./Automaton.js";
+import Matrix2D from "./Matrix2D.js";
 
 export default class AutomatonWithPathfinding extends Automaton {
 
@@ -20,13 +21,13 @@ export default class AutomatonWithPathfinding extends Automaton {
     }
 
     getWalkableNeighbors({ row, col }) {
-        //ma convention perso : 1 = libre donc vert | 0 = mur donc rouge
+        //ma convention perso : 1 = libre donc chemin | 0 = mur
         const neighbors = [];
         for (let dRow = -1; dRow <= 1; dRow++) {
             for (let dCol = -1; dCol <= 1; dCol++) {
                 if (dRow === 0 && dCol === 0) continue;
                 //ici les row + dRow et col + dCol représente la case voisine qu'on teste
-                //si le voisin est pas praticable on continue
+                
                 if (!this.isWalkable(row + dRow, col + dCol)) continue;  // hors grille ou mur
 
                 const isDiagonal = dRow !== 0 && dCol !== 0;
@@ -46,16 +47,11 @@ export default class AutomatonWithPathfinding extends Automaton {
     };
 
     initFlowMap() {
-        this.flowMap = [];
-        for (let row = 0; row < this.rows; row++) {
-            this.flowMap[row] = [];
-            for (let col = 0; col < this.cols; col++) {
-                this.flowMap[row][col] = false;
-            }
-        }
+        this.flowMap = new Matrix2D(this.rows, this.cols);
+        this.flowMap.forEach((row, col) => this.flowMap.set(row, col, false));
     }
 
-    //on calcule pour chaque case libre de la grille la case voisine à rejoindre pour se rapprocher de la destination
+    //set row,col indique la case qu'on modifie et deuxième param = ce qu'on met dans cette case
     flowFieldTo(row, col) {
         this.initFlowMap();
         //case vers laquelle j'ai calculé le flot
@@ -64,29 +60,29 @@ export default class AutomatonWithPathfinding extends Automaton {
         const frontier = [];
         frontier.push({ row, col });
         //la destination contient ses propres coordonnées pour être marquée comme visitée
-        this.flowMap[row][col] = { row, col };
+        this.flowMap.set(row, col, { row, col });
 
         while (frontier.length > 0) {
-            //je retire psq je l'explore
+            
             const cell = frontier.shift();
 
             this.getWalkableNeighbors(cell).forEach(next => {
                 //false = pas encore visitée
-                if (this.flowMap[next.row][next.col] === false) {
+                if (this.flowMap.get(next.row, next.col) === false) {
                     //j'ajoute pr parcourir après
                     frontier.push(next);
-                    //prochain pas vers la destination
-                    this.flowMap[next.row][next.col] = cell;
+                    
+                    this.flowMap.set(next.row, next.col, cell);
                 }
             });
         }
         //la destination n'a pas de prochaine case à rejoindre
-        this.flowMap[row][col] = false;
+        this.flowMap.set(row, col, false);
     };
 
     //prochaine case vers ma destination
     nextCell({row, col}){
-        return this.flowMap[row][col];
+        return this.flowMap.get(row, col);
     }
 
     //ces deux fonctions me permettent de ne plus

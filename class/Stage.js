@@ -19,7 +19,6 @@ export default class Stage {
             birthSetRules,
             survivalSetRules,
         });
-
         
         this.tweens = new Tweens();
         this.generateNewGame();

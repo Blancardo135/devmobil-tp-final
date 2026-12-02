@@ -49,7 +49,7 @@ export default class Automaton {
 
 
     drawCell(ctx, {row,col}, color){
-        //size = taille d'une case en px. Multiplication psq col et row ne sont pas en px
+        //size = taille d'une case en px
         const xPosition = col * this.size;
         const yPosition = row * this.size;
 
