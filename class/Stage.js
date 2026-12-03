@@ -59,6 +59,7 @@ export default class Stage {
 
         const cell = this.automaton.positionToCell(position);
         if(!this.automaton.isWalkable(cell.row, cell.col)) return;
+        if (this.automaton.isSameCell(cell, this.circle.cell)) return;
         
         this.destination = cell;
         this.automaton.flowFieldTo(cell.row, cell.col);

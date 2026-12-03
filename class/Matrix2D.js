@@ -1,4 +1,4 @@
-import { moduloEuclidian, randomInt } from '../lib/math.js';
+import { randomInt } from '../lib/math.js';
 
 export default class Matrix2D {
 

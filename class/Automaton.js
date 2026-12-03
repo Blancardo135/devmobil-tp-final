@@ -23,9 +23,6 @@ export default class Automaton {
         this.survivalSetRules = survivalSetRules;
     }
 
-    initialize() {
-        this.grid.forEach((row, col) => this.set(row, col, 0));
-    }
 
     get(row, col) {
         return this.grid.get(row, col);

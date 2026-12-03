@@ -37,14 +37,14 @@ export default class AutomatonWithPathfinding extends Automaton {
                 if (!isDiagonal){
                     neighbors.unshift({ row: row + dRow, col: col + dCol });
                 }else{
-                neighbors.push({ row: row + dRow, col: col + dCol });
+                    neighbors.push({ row: row + dRow, col: col + dCol });
 
                 }
             }
 
         }
         return neighbors;
-    };
+    }
 
     initFlowMap() {
         this.flowMap = new Matrix2D(this.rows, this.cols);
@@ -78,7 +78,7 @@ export default class AutomatonWithPathfinding extends Automaton {
         }
         //la destination n'a pas de prochaine case à rejoindre
         this.flowMap.set(row, col, false);
-    };
+    }
 
     //prochaine case vers ma destination
     nextCell({row, col}){
